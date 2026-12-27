@@ -1,0 +1,23 @@
+name: VFCS Windows VST3
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ordenar carpetas
+        shell: bash
+        run: |
+          mkdir -p Source/GUI Source/Parameters Tests
+          mv PluginProcessor.* PluginEditor.* Source/
+          mv ParameterLayout.* Source/Parameters/
+          mv VFCSLookAndFeel.* VFCSComponents.* Source/GUI/
+          mv HostTests.cpp Tests/
+      - run: cmake -B build -G "Visual Studio 17 2022" -A x64
+      - run: cmake --build build --config Release --parallel
+      - run: ./build/Release/VFCSTests.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VFCS-VST3-Windows-x64
+          path: build/VFCS_artefacts/Release/VST3
+          if-no-files-found: error
